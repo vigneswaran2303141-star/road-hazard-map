@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Road Hazard Map</title>
+  <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+  <style>
+    #map {
+      height: 100vh;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<script>
+  // Initialize Firebase
+  var firebaseConfig = {
+    apiKey: "YOUR_FIREBASE_KEY",
+    databaseURL: "YOUR_DATABASE_URL"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  var database = firebase.database();
+
+  var map = new google.maps.Map(document.getElementById("map"), {
+    zoom: 14,
+    center: {lat: 12.9716, lng: 77.5946}
+  });
+
+  database.ref("RoadData").on("value", function(snapshot) {
+    snapshot.forEach(function(child) {
+
+      var data = child.val();
+      var color;
+
+      if (data.score <= 5) color = "green";
+      else if (data.score <= 15) color = "yellow";
+      else if (data.score <= 25) color = "orange";
+      else color = "red";
+
+      new google.maps.Marker({
+        position: {lat: data.lat, lng: data.lon},
+        map: map,
+        icon: "http://maps.google.com/mapfiles/ms/icons/" + color + "-dot.png"
+      });
+
+    });
+  });
+</script>
+
+</body>
+</html>
